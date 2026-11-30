@@ -48,7 +48,7 @@ public class CargaInicial implements CommandLineRunner {
         System.out.println("Encontradas com filtro: " + filtradas.size());
 
         // 4. Testando sua @Query customizada (se já houver expedição com ID 1 no banco)
-        expedicaoRepository.buscarPorIdComParticipantes(1).ifPresentOrElse(
+        expedicaoRepository.buscarPorIdComParticipantes( 1).ifPresentOrElse(
             ex -> System.out.println("\nExpedição 1 encontrada: " + ex.getTitulo()),
             () -> System.out.println("\nNenhuma expedição com ID 1 encontrada no banco ainda.")
         );

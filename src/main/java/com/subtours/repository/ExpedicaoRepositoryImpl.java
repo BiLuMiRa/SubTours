@@ -24,7 +24,7 @@ public class ExpedicaoRepositoryImpl implements ExpedicaoRepositoryCustom {
         situacaoExpedicaoEnum situacao,
         LocalDateTime dataInicio,
         LocalDateTime dataFim,
-        Integer idCaverna,
+        Long idCaverna,
         BigDecimal orcamentoMinimo
     ) {
 
