@@ -48,7 +48,10 @@
 
         <!-- Biblioteca para geração e validação de tokens JWT -->
         <dependency>
-            <groupId>io.jsonwebtoken</groupId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+            <!-- <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
             <version>0.12.6</version>
         </dependency>
@@ -62,8 +65,7 @@
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-jackson</artifactId>
             <version>0.12.6</version>
-            <scope>runtime</scope>
-        </dependency>
+            <scope>runtime</scope> -->
 
         <!-- Documentação OpenAPI / Swagger UI -->
         <dependency>
