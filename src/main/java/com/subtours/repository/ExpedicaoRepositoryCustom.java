@@ -8,12 +8,12 @@ import com.subtours.enums.situacaoExpedicaoEnum;
 import com.subtours.model.Expedicao;
 
 public interface ExpedicaoRepositoryCustom {
-    
+
     List<Expedicao> buscarComFiltros(
         situacaoExpedicaoEnum situacao,
         LocalDateTime dataInicio,
         LocalDateTime dataFim,
-        Integer idCaverna,
+        Long idCaverna,
         BigDecimal orcamentoMinimo
     );
 
