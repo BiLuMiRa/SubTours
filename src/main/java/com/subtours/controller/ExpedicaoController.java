@@ -1,82 +1,85 @@
 package com.subtours.controller;
 
+import java.math.BigDecimal;
 import java.net.URI;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
-import org.springframework.http.MediaType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.subtours.model.Expedicao;
-import com.subtours.repository.ExpedicaoRepository;
+import com.subtours.dto.ExpedicaoRequestDTO;
+import com.subtours.dto.ExpedicaoResponseDTO;
+import com.subtours.enums.situacaoExpedicaoEnum;
+import com.subtours.service.ExpedicaoService;
 
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
-@RestController 
+@RestController
 @RequestMapping("/api/expedicoes")
+@RequiredArgsConstructor
 public class ExpedicaoController {
 
-    private final ExpedicaoRepository repository;
+    private final ExpedicaoService service;
 
-    public ExpedicaoController(ExpedicaoRepository er){
-        this.repository = er;
-    }
-
-    @GetMapping("")
-    public ResponseEntity<List<Expedicao>> listarTodos(){
-        List<Expedicao> result = repository.findAll();
-        return ResponseEntity.ok(result);
+    @GetMapping
+    public ResponseEntity<Page<ExpedicaoResponseDTO>> listarTodos(
+            @PageableDefault(size = 10, sort = "inicio") Pageable pageable) {
+        return ResponseEntity.ok(service.listarTodas(pageable));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Optional<Expedicao>> buscarExpedicao(@PathVariable("id") Long id){
-        Optional<Expedicao> result = repository.findById(id);
-        if(result.isPresent()){
-            return ResponseEntity.ok(result);
-        }
-        
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<ExpedicaoResponseDTO> buscarExpedicao(@PathVariable Long id) {
+        return ResponseEntity.ok(service.buscarPorId(id));
     }
 
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Expedicao> criarExpedicao(@RequestBody Expedicao dados){
-        if(dados.getIdExped() != null){
-            return ResponseEntity.badRequest().build();
-        }
+    @GetMapping("/filtros")
+    public ResponseEntity<List<ExpedicaoResponseDTO>> buscarComFiltros(
+            @RequestParam(required = false) situacaoExpedicaoEnum situacao,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dataInicio,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dataFim,
+            @RequestParam(required = false) Long idCaverna,
+            @RequestParam(required = false) BigDecimal orcamentoMinimo) {
 
-        Expedicao expedicaoSalva = repository.save(dados);
+        return ResponseEntity.ok(service.buscarComFiltros(situacao, dataInicio, dataFim, idCaverna, orcamentoMinimo));
+    }
 
-        URI loc = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(expedicaoSalva.getIdExped()).toUri();
+    @PostMapping
+    public ResponseEntity<ExpedicaoResponseDTO> criarExpedicao(@Valid @RequestBody ExpedicaoRequestDTO dados) {
+        ExpedicaoResponseDTO expedicaoSalva = service.criar(dados);
+
+        URI loc = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(expedicaoSalva.getIdExped())
+                .toUri();
 
         return ResponseEntity.created(loc).body(expedicaoSalva);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Expedicao> atualizarExpedicao(@RequestBody Expedicao dados, @PathVariable("id") Long id){
-        if(dados.getIdExped() != null && !dados.getIdExped().equals(id)){
-            return ResponseEntity.badRequest().build();
-        }
-
-        Expedicao expedicaoAtualizada = repository.save(dados);
-
-        if(expedicaoAtualizada == null){
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(expedicaoAtualizada);
+    public ResponseEntity<ExpedicaoResponseDTO> atualizarExpedicao(
+            @Valid @RequestBody ExpedicaoRequestDTO dados,
+            @PathVariable Long id) {
+        return ResponseEntity.ok(service.atualizar(id, dados));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletarExpedicao(@PathVariable("id") Long id){
-        repository.deleteById(id);
+    public ResponseEntity<Void> deletarExpedicao(@PathVariable Long id) {
+        service.remover(id);
         return ResponseEntity.noContent().build();
     }
 }
