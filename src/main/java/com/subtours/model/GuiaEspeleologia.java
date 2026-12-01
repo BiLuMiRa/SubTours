@@ -22,15 +22,15 @@ import lombok.experimental.SuperBuilder;
 @Table(name = "pessoa_guia_espeleologia")
 @PrimaryKeyJoinColumn(name = "id_pessoa")
 public class GuiaEspeleologia extends Pessoa{
-    @Column(name = "numCredenc", nullable = false)
+    @Column(name = "numcredenc", nullable = false)
     private String num_credenc;
 
-    @Column(name = "nivelCertif")
+    @Column(name = "nivelcertif")
     private Integer nivel_certif;
 
-    @Column(name = "validadeCertif")
+    @Column(name = "validadecertif")
     private LocalDate validade_certif;
 
-    @Column(name = "qntdExpedicoes")
+    @Column(name = "qntdexpedicoes")
     private Integer qntd_expedicoes;
 }

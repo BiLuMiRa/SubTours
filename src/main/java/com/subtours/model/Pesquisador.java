@@ -34,7 +34,7 @@ public class Pesquisador extends Pessoa{
     @Column(name = "titulacao", nullable = false, length = 30)
     private String titulacao;
 
-    @Column(name = "valorDiarioBolsa", nullable = false, precision = 15, scale = 2)
+    @Column(name = "valordiariobolsa", nullable = false, precision = 15, scale = 2)
     private BigDecimal valor_diario_bolsa;
 
     @OneToMany(mappedBy = "pesquisador")

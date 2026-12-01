@@ -24,7 +24,7 @@ import lombok.Setter;
 public class ColetaCientifica {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_coletaCientifica")
+    @Column(name = "id_coletacientifica")
     private Long idColeta;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -42,16 +42,16 @@ public class ColetaCientifica {
     @Column(name = "data_hora")
     private LocalDateTime dataHora;
 
-    @Column(name = "metodoEmpregado", nullable = false, length = 50)
+    @Column(name = "metodoempregado", nullable = false, length = 50)
     private String metodoEmpregado;
 
-    @Column(name = "descricaoPonto", nullable = false, length = 70)
+    @Column(name = "descricaoponto", nullable = false, length = 70)
     private String descricaoPonto;
 
     @Column(name = "temperatura", nullable = false, precision = 6, scale = 2)
     private BigDecimal temperatura;
 
-    @Column(name = "umidadeRelativa", nullable = false, precision = 6, scale = 3)
+    @Column(name = "umidaderelativa", nullable = false, precision = 6, scale = 3)
     private BigDecimal umidadeRelativa;
 
     @Column(name = "profundidade", nullable = false, precision = 10, scale = 3)
