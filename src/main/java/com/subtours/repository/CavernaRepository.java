@@ -7,10 +7,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.subtours.model.Caverna;
 
-import jakarta.persistence.EntityManager;
-
-public interface CavernaRepository extends JpaRepository<Caverna, Integer> {
+public interface CavernaRepository extends JpaRepository<Caverna, Long> {
     
+    //Busca cavernas acessíveis
+    List<Caverna> findByIndAcessoTrue();
+    
+    //Busca cavernas com inspeção vencida
+    List<Caverna> findByUltimaInspBefore(LocalDate data);
+
     // private EntityManager em;
 
     // public CavernaRepository(EntityManager em) {
