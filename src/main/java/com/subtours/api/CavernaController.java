@@ -1,4 +1,4 @@
-package com.subtours.controller;
+package com.subtours.api;
 
 import java.net.URI;
 
@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import org.springdoc.core.annotations.ParameterObject;
 
 import com.subtours.dto.Caverna.CavernaRequestDTO;
 import com.subtours.dto.Caverna.CavernaResponseDTO;
@@ -69,7 +68,7 @@ public class CavernaController {
             @ApiResponse(responseCode = "401", description = "Usuário não autenticado")
     })
     public ResponseEntity<Page<CavernaResponseDTO>> listar(
-            @ParameterObject @PageableDefault(size = 10, sort = "nomeCaverna") Pageable pageable) {
+            @PageableDefault(size = 10, sort = "nomeCaverna") Pageable pageable) {
         return ResponseEntity.ok(service.listar(pageable));
     }
 

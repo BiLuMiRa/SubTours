@@ -1,4 +1,4 @@
-package com.subtours.controller;
+package com.subtours.api;
 
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -35,10 +35,5 @@ public class AutenticacaoController {
                 .cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.PRAGMA, "no-cache")
                 .body(autenticador.autenticar(login));
-    }
-
-    @GetMapping("/me")
-    public ResponseEntity<UsuarioResponse> usuarioAutenticado(@AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(autenticador.usuarioAutenticado(Long.valueOf(jwt.getSubject())));
     }
 }

@@ -1,5 +1,6 @@
 package com.subtours.api;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.time.LocalDateTime;
@@ -9,24 +10,36 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.subtours.dto.ExpedicaoRequestDTO;
 import com.subtours.dto.ExpedicaoResponseDTO;
 import com.subtours.enums.situacaoExpedicaoEnum;
+import com.subtours.service.ArquivoExpedicaoService;
 import com.subtours.service.ExpedicaoService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -36,6 +49,7 @@ import lombok.RequiredArgsConstructor;
 public class ExpedicaoController {
 
     private final ExpedicaoService service;
+    private final ArquivoExpedicaoService arquivoService;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
@@ -88,5 +102,103 @@ public class ExpedicaoController {
     public ResponseEntity<Void> deletarExpedicao(@PathVariable Long id) {
         service.remover(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping(value = "/{id}/autorizacao/pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Enviar o PDF da autorização ambiental da expedição")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "PDF enviado"),
+            @ApiResponse(responseCode = "400", description = "Arquivo vazio ou inválido"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para enviar arquivos"),
+            @ApiResponse(responseCode = "404", description = "Expedição ou autorização não encontrada"),
+            @ApiResponse(responseCode = "413", description = "Arquivo maior que o limite configurado")
+    })
+    public ResponseEntity<Void> enviarPdfAutorizacao(
+            @PathVariable Long id,
+            @Parameter(description = "Arquivo PDF da autorização") @RequestPart("arquivo") MultipartFile arquivo)
+            throws IOException {
+        arquivoService.salvarPdfAutorizacao(id, lerArquivo(arquivo));
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/autorizacao/pdf")
+    @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Baixar o PDF da autorização ambiental da expedição")
+    public ResponseEntity<byte[]> baixarPdfAutorizacao(@PathVariable Long id) {
+        return download(arquivoService.obterPdfAutorizacao(id), "autorizacao-" + id + ".pdf");
+    }
+
+    @PutMapping(value = "/{id}/plano-seguranca/mapa", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Enviar o mapa do plano de segurança da expedição")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Mapa enviado"),
+            @ApiResponse(responseCode = "400", description = "Arquivo vazio ou inválido"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para enviar arquivos"),
+            @ApiResponse(responseCode = "404", description = "Expedição ou plano de segurança não encontrado"),
+            @ApiResponse(responseCode = "413", description = "Arquivo maior que o limite configurado")
+    })
+    public ResponseEntity<Void> enviarMapaPlano(
+            @PathVariable Long id,
+            @Parameter(description = "Arquivo do mapa") @RequestPart("arquivo") MultipartFile arquivo)
+            throws IOException {
+        arquivoService.salvarMapaPlano(id, lerArquivo(arquivo));
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/plano-seguranca/mapa")
+    @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Baixar o mapa do plano de segurança da expedição")
+    public ResponseEntity<byte[]> baixarMapaPlano(@PathVariable Long id) {
+        return download(arquivoService.obterMapaPlano(id), "mapa-expedicao-" + id);
+    }
+
+    @PutMapping(value = "/{id}/relatorio/arquivo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Enviar o arquivo completo do relatório da expedição")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Arquivo enviado"),
+            @ApiResponse(responseCode = "400", description = "Arquivo vazio ou inválido"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para enviar arquivos"),
+            @ApiResponse(responseCode = "404", description = "Expedição ou relatório não encontrado"),
+            @ApiResponse(responseCode = "413", description = "Arquivo maior que o limite configurado")
+    })
+    public ResponseEntity<Void> enviarArquivoRelatorio(
+            @PathVariable Long id,
+            @Parameter(description = "Arquivo do relatório") @RequestPart("arquivo") MultipartFile arquivo)
+            throws IOException {
+        arquivoService.salvarArquivoRelatorio(id, lerArquivo(arquivo));
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/relatorio/arquivo")
+    @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Baixar o arquivo completo do relatório da expedição")
+    public ResponseEntity<byte[]> baixarArquivoRelatorio(@PathVariable Long id) {
+        return download(arquivoService.obterArquivoRelatorio(id), "relatorio-expedicao-" + id);
+    }
+
+    private byte[] lerArquivo(MultipartFile arquivo) {
+        if (arquivo == null || arquivo.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecione um arquivo não vazio.");
+        }
+        try {
+            return arquivo.getBytes();
+        } catch (IOException ex) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Não foi possível ler o arquivo enviado.");
+        }
+    }
+
+    private ResponseEntity<byte[]> download(byte[] arquivo, String nome) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(nome).build().toString())
+                .body(arquivo);
     }
 }
