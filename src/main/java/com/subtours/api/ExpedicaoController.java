@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.springdoc.core.annotations.ParameterObject;
 
 import com.subtours.dto.ExpedicaoRequestDTO;
 import com.subtours.dto.ExpedicaoResponseDTO;
@@ -40,12 +41,16 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/expedicoes")
 @RequiredArgsConstructor
+@Tag(name = "Expedições", description = "Cadastro, consulta e gerenciamento de expedições")
+@SecurityRequirement(name = "bearerAuth")
 public class ExpedicaoController {
 
     private final ExpedicaoService service;
@@ -53,19 +58,40 @@ public class ExpedicaoController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Listar expedições paginadas", operationId = "listarExpedicoes")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Página de expedições retornada com sucesso"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para consultar expedições")
+    })
     public ResponseEntity<Page<ExpedicaoResponseDTO>> listarTodos(
-            @PageableDefault(size = 10, sort = "inicio") Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 10, sort = "inicio") Pageable pageable) {
         return ResponseEntity.ok(service.listarTodas(pageable));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Buscar expedição por ID", operationId = "buscarExpedicaoPorId")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Expedição encontrada com sucesso"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para consultar expedições"),
+            @ApiResponse(responseCode = "404", description = "Expedição não encontrada")
+    })
     public ResponseEntity<ExpedicaoResponseDTO> buscarExpedicao(@PathVariable Long id) {
         return ResponseEntity.ok(service.buscarPorId(id));
     }
 
     @GetMapping("/filtros")
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Buscar expedições por filtros", operationId = "buscarExpedicoesPorFiltros",
+            description = "Filtra expedições pelos parâmetros informados. Os filtros são opcionais.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Expedições filtradas retornadas com sucesso"),
+            @ApiResponse(responseCode = "400", description = "Um ou mais parâmetros possuem formato inválido"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para consultar expedições")
+    })
     public ResponseEntity<List<ExpedicaoResponseDTO>> buscarComFiltros(
             @RequestParam(required = false) situacaoExpedicaoEnum situacao,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dataInicio,
@@ -78,6 +104,13 @@ public class ExpedicaoController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Cadastrar expedição", operationId = "criarExpedicao")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Expedição cadastrada com sucesso"),
+            @ApiResponse(responseCode = "400", description = "Dados inválidos"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para cadastrar expedições")
+    })
     public ResponseEntity<ExpedicaoResponseDTO> criarExpedicao(@Valid @RequestBody ExpedicaoRequestDTO dados) {
         ExpedicaoResponseDTO expedicaoSalva = service.criar(dados);
 
@@ -91,6 +124,14 @@ public class ExpedicaoController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Atualizar expedição", operationId = "atualizarExpedicao")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Expedição atualizada com sucesso"),
+            @ApiResponse(responseCode = "400", description = "Dados inválidos"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para atualizar expedições"),
+            @ApiResponse(responseCode = "404", description = "Expedição não encontrada")
+    })
     public ResponseEntity<ExpedicaoResponseDTO> atualizarExpedicao(
             @Valid @RequestBody ExpedicaoRequestDTO dados,
             @PathVariable Long id) {
@@ -99,6 +140,13 @@ public class ExpedicaoController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Remover expedição", operationId = "removerExpedicao")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Expedição removida com sucesso"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para remover expedições"),
+            @ApiResponse(responseCode = "404", description = "Expedição não encontrada")
+    })
     public ResponseEntity<Void> deletarExpedicao(@PathVariable Long id) {
         service.remover(id);
         return ResponseEntity.noContent().build();
@@ -106,7 +154,7 @@ public class ExpedicaoController {
 
     @PutMapping(value = "/{id}/autorizacao/pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
-    @Operation(summary = "Enviar o PDF da autorização ambiental da expedição")
+    @Operation(summary = "Enviar o PDF da autorização ambiental da expedição", operationId = "enviarPdfAutorizacao")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "PDF enviado"),
             @ApiResponse(responseCode = "400", description = "Arquivo vazio ou inválido"),
@@ -125,14 +173,20 @@ public class ExpedicaoController {
 
     @GetMapping("/{id}/autorizacao/pdf")
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
-    @Operation(summary = "Baixar o PDF da autorização ambiental da expedição")
+    @Operation(summary = "Baixar o PDF da autorização ambiental da expedição", operationId = "baixarPdfAutorizacao")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "PDF retornado para download"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para baixar arquivos"),
+            @ApiResponse(responseCode = "404", description = "Expedição ou autorização não encontrada")
+    })
     public ResponseEntity<byte[]> baixarPdfAutorizacao(@PathVariable Long id) {
         return download(arquivoService.obterPdfAutorizacao(id), "autorizacao-" + id + ".pdf");
     }
 
     @PutMapping(value = "/{id}/plano-seguranca/mapa", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
-    @Operation(summary = "Enviar o mapa do plano de segurança da expedição")
+    @Operation(summary = "Enviar o mapa do plano de segurança da expedição", operationId = "enviarMapaPlanoSeguranca")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Mapa enviado"),
             @ApiResponse(responseCode = "400", description = "Arquivo vazio ou inválido"),
@@ -151,14 +205,20 @@ public class ExpedicaoController {
 
     @GetMapping("/{id}/plano-seguranca/mapa")
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
-    @Operation(summary = "Baixar o mapa do plano de segurança da expedição")
+    @Operation(summary = "Baixar o mapa do plano de segurança da expedição", operationId = "baixarMapaPlanoSeguranca")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Mapa retornado para download"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para baixar arquivos"),
+            @ApiResponse(responseCode = "404", description = "Expedição ou mapa não encontrado")
+    })
     public ResponseEntity<byte[]> baixarMapaPlano(@PathVariable Long id) {
         return download(arquivoService.obterMapaPlano(id), "mapa-expedicao-" + id);
     }
 
     @PutMapping(value = "/{id}/relatorio/arquivo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
-    @Operation(summary = "Enviar o arquivo completo do relatório da expedição")
+    @Operation(summary = "Enviar o arquivo completo do relatório da expedição", operationId = "enviarArquivoRelatorio")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Arquivo enviado"),
             @ApiResponse(responseCode = "400", description = "Arquivo vazio ou inválido"),
@@ -177,7 +237,13 @@ public class ExpedicaoController {
 
     @GetMapping("/{id}/relatorio/arquivo")
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
-    @Operation(summary = "Baixar o arquivo completo do relatório da expedição")
+    @Operation(summary = "Baixar o arquivo completo do relatório da expedição", operationId = "baixarArquivoRelatorio")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Arquivo do relatório retornado para download"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Perfil sem permissão para baixar arquivos"),
+            @ApiResponse(responseCode = "404", description = "Expedição ou relatório não encontrado")
+    })
     public ResponseEntity<byte[]> baixarArquivoRelatorio(@PathVariable Long id) {
         return download(arquivoService.obterArquivoRelatorio(id), "relatorio-expedicao-" + id);
     }

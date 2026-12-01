@@ -30,6 +30,13 @@ public class AutenticacaoController {
     private final AutenticacaoService autenticador;
 
     @PostMapping("/login")
+    @Operation(summary = "Autenticar usuário", operationId = "autenticarUsuario",
+            description = "Valida as credenciais e retorna um token JWT para acessar as rotas protegidas.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Autenticação realizada; token retornado"),
+            @ApiResponse(responseCode = "400", description = "Dados de entrada inválidos"),
+            @ApiResponse(responseCode = "401", description = "Usuário ou senha inválidos")
+    })
     public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest login) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())

@@ -29,7 +29,7 @@ public class CavernaService {
         String codigo = dto.codCadAmbiental().strip();
         if (cavernaRepository.existsByCodCadAmbientalIgnoreCase(codigo)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Já existe uma caverna com esse código ambiental: " + codigo);
+                    "Ja existe uma caverna com esse codigo ambiental: " + codigo);
         }
 
         Caverna caverna = cavernaMapper.toEntity(dto);
@@ -55,7 +55,7 @@ public class CavernaService {
 
         if (cavernaRepository.existsByCodCadAmbientalIgnoreCaseAndIdCavernaNot(codigo, id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Outro registro já utiliza o código ambiental: " + codigo);
+                    "Outro registro ja utiliza o codigo ambiental: " + codigo);
         }
 
         cavernaMapper.updateEntityFromDTO(dto, caverna);
@@ -68,7 +68,7 @@ public class CavernaService {
         Caverna caverna = buscarEntidade(id);
         if (caverna.getSetores() != null && !caverna.getSetores().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Não é possível excluir a caverna pois existem setores de pesquisa vinculados.");
+                    "Nao e possivel excluir a caverna pois existem setores de pesquisa vinculados.");
         }
         cavernaRepository.delete(caverna);
     }
@@ -76,6 +76,6 @@ public class CavernaService {
     private Caverna buscarEntidade(Long id) {
         return cavernaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Caverna não encontrada para o ID: " + id));
+                        "Caverna nao encontrada para o ID: " + id));
     }
 }

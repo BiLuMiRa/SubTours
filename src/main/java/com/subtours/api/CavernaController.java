@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springdoc.core.annotations.ParameterObject;
 
 import com.subtours.dto.Caverna.CavernaRequestDTO;
 import com.subtours.dto.Caverna.CavernaResponseDTO;
@@ -30,8 +31,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/caverna")
-@Tag(name = "Caverna", description = "Gerenciamento do cadastro de cavernas")
+@RequestMapping("/api/cavernas")
+@Tag(name = "Cavernas", description = "Gerenciamento do cadastro de cavernas")
 @SecurityRequirement(name = "bearerAuth")
 public class CavernaController {
 
@@ -68,7 +69,7 @@ public class CavernaController {
             @ApiResponse(responseCode = "401", description = "Usuário não autenticado")
     })
     public ResponseEntity<Page<CavernaResponseDTO>> listar(
-            @PageableDefault(size = 10, sort = "nomeCaverna") Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 10, sort = "nomeCaverna") Pageable pageable) {
         return ResponseEntity.ok(service.listar(pageable));
     }
 
