@@ -1,168 +1,215 @@
-# Projeto para disciplina de Programação para Web 3 do curso de Bacharelado em Engenharia de Software
+# SubTours — API REST
+
+API REST desenvolvida para o projeto da disciplina de **Programação para Web 3**. O sistema organiza informações sobre cavernas e expedições científicas, incluindo dados relacionados a setores de pesquisa, autorizações, planos de segurança, relatórios, coletas, amostras e equipamentos.
+
+O escopo REST implementado neste projeto oferece CRUD de cavernas e expedições, filtros e paginação de expedições, envio e download de documentos associados a expedições, autenticação JWT e documentação OpenAPI/Swagger.
+
 [Diagrama de classes UML](https://lucid.app/lucidchart/a4eca017-bd3f-41ba-840d-09cd4d54c86d/edit?viewport_loc=-803%2C-350%2C3738%2C1969%2C0_0&invitationId=inv_f64f6de1-c8e5-4619-94f6-0b2fb15829d4)
-## Justificativa das escolhas feitas para o projeto
-### Herança
-- A herança dos tipos de Pessoa foram configuradas com JOINED, ou seja, Existe a superclasse Pessoa e suas subClasses. Essa decisão foi tomada a partir da regra de negócio que deixa claro que novos tipos de Pessoa podem ser incluídos a qualquer momento, então a estratégia JOINED é a que melhor se aplica nesse cenário, mesmo que exija consultas JOIN.
-- Uma Single Table teria muitos valores nulos, além de exigir reestruturação da tabela caso novas subclasses fossem incluídas.
-- A estretégia Table per Concrete Class dificulta consultas polimórficas e manutenção de chaves estrangeiras, visto que é difícil garantir a integridade referencial (consultas não sabem para qual tipo de Pessoa apontar)
 
-### Ownership das associações
-- Expedicao --> PlanoSeguranca : Expedição é o owner, pois cada plano de segurança é criado especialmente para uma expedição, portanto faz sentido que Expedição tenha a chave estrangeira.
-- Expedicao --> AutorizacaoAmbiental : Expedição é o owner, pois cada autorização pertence a apenas uma expedição, portanto faz sentido que Expedição tenha a chave estrangeira.
-- Expedicao --> Caverna : Uma expedição acontece em apenas uma caverna, enquanto uma caverna pode receber várias expedições. Nesse caso, expedição é o lado ManyToOne, portanto é o que recebe a chave estrangeira
-- Expedicao <--> Relatorio : Expedicao é owner da FK física.
-- SetorPesquisa --> Caverna: SetorPesquisa é o owner da relação, pois cada setor possui apenas uma caverna.
-- ColetaCientifica --> SetorPesquisa: ColetaCientifica é o owner da relação, pois cada coleta é realizada em um setor específico. 
-- ColetaCientifica --> Pesquisador: ColetaCientifica é o owner, pois cada coleta possui um pesquisador responsável.
-- ColetaCientifica --> Expedicao: Uma expedição pode possuir várias coletas. Então, ColetaCientifica é o owner, pois possui ManyToOne e é quem recebe a chave estrangeira.
-- AmostraCientifica --> ColetaCientifica: Uma coleta pode ter várias amostras e várias amostras podem ser feitas em uma única coleta. Nesse caso, AmostraCientifica é o owner, pois possui o lado ManyToOne, que recebe a chave estrangeira.
-- UtilizacaoEquipamento --> Expedicao: UtilizacaoEquipamento é o owner da relação, pois cada utilização está vinculada a uma única expedição, enquanto uma expedição pode registrar várias utilizações de equipamentos. Portanto, faz sentido que UtilizacaoEquipamento tenha a chave estrangeira.
-- UtilizacaoEquipamento → Equipamento: UtilizacaoEquipamento é o owner da relação, pois cada utilização se refere a um único equipamento, enquanto um equipamento pode ser utilizado em várias expedições. Portanto, faz sentido que UtilizacaoEquipamento tenha a chave estrangeira.
-- UtilizacaoEquipamento → Pessoa: UtilizacaoEquipamento é o owner da relação, pois cada utilização possui uma única pessoa responsável, enquanto uma pessoa pode ser responsável por várias utilizações. Portanto, faz sentido que UtilizacaoEquipamento tenha a chave estrangeira.
+## Tecnologias
 
-### Cascatas
-- Expedição --> Coletas científicas (cascade = CascadeType.ALL): As coletas científicas têm ciclo de vida totalmente dependente da expedição onde foram efetuadas.
-- Expedição --> Utilizações (cascade = CascadeType.ALL) : Trata-se de uma entidade de movimentação/histórico. Ao remover uma expedição, o histórico de utilização de equipamentos vinculado a ela deve ser limpo
-- Expedicao --> PlanoSeguranca (cascade = CascadeType.ALL) : Plano de segurança possue composição e ciclo de vida estreitamente atrelados à expedição
-- Expedicao --> AutorizacaoAmbiental (cascade = CascadeType.ALL) : Autorização Ambiental possue composição e ciclo de vida estreitamente atrelados à expedição
-- Expedicao --> Relatorio (cascade = CascadeType.ALL) : Relatório possue composição e ciclo de vida estreitamente atrelados à expedição
-- Caverna --> SetorPesquisa (cascade = CascadeType.ALL) : Um setor não possui significado ou utilidade sem estar atrelado a uma caverna.
-- ColetaCientifica --> AmostraCientifica (CascadeType.ALL): permite persistir, atualizar e remover amostras a partir da coleta à qual pertencem.
+- Java 17
+- Spring Boot 3.4.3, Spring MVC e Spring Data JPA
+- PostgreSQL
+- Spring Security e JWT (Bearer)
+- Springdoc OpenAPI / Swagger UI
+- Maven Wrapper
 
-### OrphanRemoval
-- Expedicao --> PlanoSeguranca (orphanRemoval = true): Permite a substituição ou desvinculação do plano na expedição (expedicao.setPlanoSeguranca(null)), garantindo que o registro do plano antigo seja deletado fisicamente do PostgreSQL em vez de permanecer como dado órfão no banco.
-- Expedicao --> AutorizacaoAmbiental (orphanRemoval = true) : Garante que o cancelamento ou substituição da autorização desvincule e remova o documento obsoleto da tabela correspondente.
-- Expedicao --> Relatorio (orphanRemoval = true) : Permite que, ao descartar ou reemitir o relatório final associado a uma expedição em memória Java, o Hibernate execute a exclusão física do relatório no banco de dados.
-- Expedição --> Coletas científicas (orphanRemoval = true) : Garante que a remoção de um item de movimentação diretamente da coleção Java dispare a exclusão física da linha na respectiva tabela do banco de dados.
-- Expedição --> Utilizações (orphanRemoval = true) : Garante que a remoção de um item de movimentação diretamente da coleção Java dispare a exclusão física da linha na respectiva tabela do banco de dados.
-- Caverna --> SetorPesquisa (orphanRemoval = true) : Garante que se uma caverna for delatada todos os seus setores são apagados e se um setor for retirado da lista da caverna, ele seja removido fisicamente do banco de dados.
-- ColetaCientifica --> AmostraCientifica (orphanRemoval = true): Garante que ao remover uma amostra da coleção da coleta, seu registro seja excluído fisicamente do banco de dados.
+## Requisitos
 
-## Fetch
-- Relacionamentos @OneToOne e @ManyToOne: Todos os relacionamentos de entidade única foram explicitamente definidos como FetchType.LAZY (ex: Caverna, PlanoSeguranca, Relatorio). Essa prática substitui o padrão default EAGER do JPA para esses mapeamentos, evitando o problema de consultas N+1 e carregamentos desnecessários em memória ao listar expedições.
-- Coleções @OneToMany: Mantidos com o padrão intrínseco LAZY.
-- Otimização Especial de Mídia/BLOB: Os campos binários e a lista de utilizações em Equipamento foram configurados como LAZY. Isso assegura que arquivos binários pesados e o histórico de movimentações dos equipamentos não sejam trazidos do banco durante buscas simples do sistema.
+- JDK 17 ou superior instalado e configurado no `PATH`.
+- PostgreSQL instalado e em execução.
+- Um banco chamado `subtours` e um usuário com permissão para acessá-lo.
 
-## UniqueConstraint
-- Participação: Garante que não haja repetição dos valores de uma coluna específica ou combinação de colunas. No caso de participação, assegura que uma pessoa não possa ser cadastrada mais de uma vez na mesma expedição.
+## Preparar o banco de dados
 
-## Problema N+1 e solução com JOIN FETCH
-O problema de N+1 ocorre ao listar as coletas científicas de uma determinada expedição e acessar os dados de seus respectivos setores e pesquisadores responsáveis. Se o mapeamento estiver configurado como EAGER ou se as consultas forem feitas de forma isolada sem controle de carregamento, o Hibernate executa inicialmente 1 consulta para buscar a lista de coletas
+Crie o banco `subtours` no PostgreSQL. Você pode fazer isso pelo pgAdmin ou, se o cliente `psql` estiver instalado e no `PATH`, pelo PowerShell:
 
-    (SELECT * FROM coleta_cientifica WHERE expedicao_id = ?) 
+```powershell
+psql -h localhost -p 5432 -U postgres -c "CREATE DATABASE subtours;"
+```
 
-e, em seguida, executa N consultas adicionais individuais — uma para buscar o setor e outra para buscar o pesquisador de cada coleta retornada. Isso resulta em dezenas de acessos desnecessários ao banco de dados.
-### Solução aplicada: JOIN FETCH
-A mitigação foi implementada no repositório de coletas utilizando o JOIN FETCH na instrução JPQL. Dessa forma, a consulta recupera a coleta científica, o setor e o pesquisador em uma única instrução SQL utilizando junções (JOIN).
+Na pasta do projeto, configure as variáveis de ambiente no mesmo terminal em que vai iniciar a API. Troque o texto de exemplo pela senha do seu PostgreSQL:
 
-Implementação utilizada (ColetaCientificaRepository):
+```powershell
+$env:DB_URL = "jdbc:postgresql://localhost:5432/subtours"
+$env:DB_USER = "postgres"
+$env:DB_PASSWORD = "sua_senha_do_postgres"
+```
 
-    public void ccPorIdExpedicao(Integer id) {
-        List<ColetaCientifica> QueryCc =  em.createQuery("
-            Select cc 
-            From ColetaCientifica cc Join Fetch cc.setor 
-            Join Fetch cc.pesquisador Where cc.expedicao.id = :id", ColetaCientifica.class)
-            .setParameter("id", id)
-            .getResultList();
-    }
+O projeto usa `spring.jpa.hibernate.ddl-auto=update`; ao iniciar, o Hibernate cria ou atualiza as tabelas a partir das entidades. Isso não insere os dados demonstrativos do arquivo SQL. 
 
-## Resultado das Consultas
-=== Coletas com setor e pesquisador responsável ===
+## Iniciar a API
 
-    Descrição do ponto: Fundo do lago subterraneo.
-    Setor: Salao Submerso
-    Pesquisador: Beatriz Lins
-=== Amostras pelo id da coleta cientifica ===
+Com as variáveis do banco configuradas, execute na pasta `SubTours`:
 
-    Id da coleta cientifica 1
-    Cod da amostra: AM0001
-    Categoria da amostra: BIOLOGICA
+```powershell
+.\mvnw.cmd spring-boot:run
+```
 
-=== Equipamentos ===
+A API usa a porta padrão **8080**. Para encerrá-la, pressione `Ctrl + C` no terminal em que está rodando. Se a porta já estiver ocupada, encerre a instância antiga da API antes de iniciar outra.
 
-    Nome do equipamento: Capacete com iluminacao
-    Tipo do equipamento: SEGURANCA
-    Situação do equipamento: DISPONIVEL
+As variáveis configuradas no PowerShell valem para aquele terminal. Se abrir outro terminal, configure-as novamente.
 
-    Nome do equipamento: Lanterna
-    Tipo do equipamento: ILUMINACAO
-    Situação do equipamento: DISPONIVEL
+## Swagger e OpenAPI
 
-    Nome do equipamento: Corda dinamica 100m
-    Tipo do equipamento: SEGURANCA
-    Situação do equipamento: DISPONIVEL
+Com a API em execução:
 
-=== Detalhes das expedições ===
+- Swagger UI: <http://localhost:8080/swagger-ui.html>
+- Especificação OpenAPI em JSON: <http://localhost:8080/v3/api-docs>
 
-    Quantidade de resultados: 1
-    COD: exped_2025_003
-    Título: Expedição de reconhecimento
-    ID Caverna: 1
-    Nome Caverna: Caverna da Esperança
-    Início: 2026-09-29T10:18:03.786574
-    Término: 2026-09-29T14:18:03.786574
-    Situação: PLANEJADA
+No Swagger, use **Authorize** e informe o token JWT obtido no login. O Swagger e o documento OpenAPI não exigem autenticação.
 
+## Autenticação e autorização
 
-=== Expedição e participantes ===
+Faça login em `POST /api/auth/login` com JSON:
 
-    ID: 1
-    Cod Expedição: exped_2025_003
-    Título: Expedição de reconhecimento
-    Objetivo: Reconhecer e documentar a caverna.
-    Início: 2026-09-29T10:18:03.786574
-    Término: 2026-09-29T14:18:03.786574
-    Orçamento: 1500.00
-    Custo: 500.00
-    Quantidade de participantes: 3
-    Situação: PLANEJADA
-    Cancelamento emergencial: false
-    Participante: Ana Oliveira | Papel: COORDENADOR
+```json
+{
+  "login": "admin",
+  "senha": "Admin@123"
+}
+```
 
-=== PDF Autorização Ambiental ===
+Na base demonstrativa vazia, são criados estes usuários:
 
-    PDF: [B@42365c82
+| Login | Senha demonstrativa | Perfil |
+|---|---|---|
+| `admin` | `Admin@123` | `ADMINISTRADOR` |
+| `pesquisador` | `Pesq@123` | `PESQUISADOR` |
+| `consulta` | `Cons@123` | `CONSULTA` |
 
-=== Mapa do Plano de Segurança ===
+Essas credenciais são apenas para desenvolvimento local. A API só cria essas contas quando ainda não há nenhum usuário cadastrado; se a tabela já tiver usuários, elas não serão recriadas automaticamente.
 
-    Mapa: null
+A resposta do login contém `accessToken`. Envie-o nas rotas protegidas no cabeçalho:
 
-=== Arquivo completo do Relatório ===
+```text
+Authorization: Bearer <accessToken>
+```
 
-    Arquivo: [B@2da3d7d3
+| Operação | ADMINISTRADOR | PESQUISADOR | CONSULTA |
+|---|:---:|:---:|:---:|
+| Listar e consultar cavernas e expedições | Sim | Sim | Sim |
+| Cadastrar, atualizar e remover cavernas e expedições | Sim | Sim | Não |
+| Enviar documentos de expedições | Sim | Sim | Não |
+| Baixar documentos de expedições | Sim | Sim | Sim |
 
-=== Cavernas Acessíveis ===
+O login é público. As demais rotas da API exigem autenticação, exceto a documentação Swagger/OpenAPI.
 
-    Codigo de cadastro amebiental: PB0001
-    Nome: Caverna da Esperança
-    Municipio: João Pessoa
-    Estado: PB
+### Exemplo de login no PowerShell
 
-    Codigo de cadastro amebiental: PB0003
-    Nome: Toca dos Fosseis
-    Municipio: Sousa
-    Estado: PB
+```powershell
+$body = @{ login = "admin"; senha = "Admin@123" } | ConvertTo-Json
+$resposta = Invoke-RestMethod `
+    -Uri "http://localhost:8080/api/auth/login" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $body
 
-    Codigo de cadastro amebiental: PB0004
-    Nome: Gruta da Pedra Clara
-    Municipio: Cabaceiras
-    Estado: PB
+$token = $resposta.accessToken
+$headers = @{ Authorization = "Bearer $token" }
+Invoke-RestMethod -Uri "http://localhost:8080/api/cavernas?page=0&size=5" -Headers $headers
+```
 
-    Codigo de cadastro amebiental: PB0005
-    Nome: Caverna do Vale Verde
-    Municipio: Pocinhos
-    Estado: PB
+## Endpoints disponíveis
 
-=== Cavernas com inspeção vencida ===
+Todas as rotas abaixo, exceto o login, exigem Bearer token. As permissões por perfil estão na tabela de autorização acima.
 
-    Codigo de cadastro amebiental: PB0002
-    Nome: Gruta do Rio Subterraneo
-    Municipio: Santa Luzia
-    Estado: PB
-    Data última inspeção: 2026-03-29
+### Autenticação
 
-    Codigo de cadastro amebiental: PB0003
-    Nome: Toca dos Fosseis
-    Municipio: Sousa
-    Estado: PB
-    Data última inspeção: 2025-09-29
+| Método | Rota | Acesso |
+|---|---|---|
+| `POST` | `/api/auth/login` | Público; recebe login e senha e retorna JWT |
+
+### Cavernas
+
+A rota usa o recurso no plural: `/api/cavernas`.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/api/cavernas` | Lista cavernas com paginação |
+| `GET` | `/api/cavernas/{id}` | Busca uma caverna pelo ID |
+| `POST` | `/api/cavernas` | Cadastra uma caverna |
+| `PUT` | `/api/cavernas/{id}` | Atualiza uma caverna |
+| `DELETE` | `/api/cavernas/{id}` | Remove uma caverna |
+
+### Expedições
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/api/expedicoes` | Lista expedições com paginação |
+| `GET` | `/api/expedicoes/{id}` | Busca uma expedição pelo ID |
+| `GET` | `/api/expedicoes/filtros` | Filtra expedições pelos parâmetros informados |
+| `POST` | `/api/expedicoes` | Cadastra uma expedição |
+| `PUT` | `/api/expedicoes/{id}` | Atualiza uma expedição |
+| `DELETE` | `/api/expedicoes/{id}` | Remove uma expedição |
+| `PUT` | `/api/expedicoes/{id}/autorizacao/pdf` | Envia o PDF da autorização ambiental |
+| `GET` | `/api/expedicoes/{id}/autorizacao/pdf` | Baixa o PDF da autorização ambiental |
+| `PUT` | `/api/expedicoes/{id}/plano-seguranca/mapa` | Envia o mapa do plano de segurança |
+| `GET` | `/api/expedicoes/{id}/plano-seguranca/mapa` | Baixa o mapa do plano de segurança |
+| `PUT` | `/api/expedicoes/{id}/relatorio/arquivo` | Envia o arquivo do relatório |
+| `GET` | `/api/expedicoes/{id}/relatorio/arquivo` | Baixa o arquivo do relatório |
+
+Os endpoints `PUT` de arquivos recebem `multipart/form-data`, no campo `arquivo`. Os endpoints `GET` devolvem o documento para download.
+
+### Paginação e ordenação
+
+As listagens paginadas aceitam os parâmetros do Spring Data:
+
+- `page`: índice da página, começando em zero.
+- `size`: quantidade de registros por página.
+- `sort`: campo e direção da ordenação.
+
+Exemplos:
+
+```text
+GET /api/cavernas?page=0&size=5&sort=nomeCaverna,asc
+GET /api/expedicoes?page=0&size=5&sort=inicio,desc
+```
+
+Os tamanhos padrão são 10 registros por página; a ordenação padrão é por `nomeCaverna` para cavernas e `inicio` para expedições.
+
+### Filtros de expedições
+
+`GET /api/expedicoes/filtros` aceita filtros opcionais:
+
+| Parâmetro | Uso |
+|---|---|
+| `situacao` | Situação: `PLANEJADA`, `AUTORIZADA`, `EM_ANDAMENTO`, `CONCLUIDA` ou `CANCELADA` |
+| `dataInicio` | Data/hora inicial em ISO 8601, por exemplo `2026-12-01T08:00:00` |
+| `dataFim` | Data/hora final em ISO 8601 |
+| `idCaverna` | ID da caverna vinculada |
+| `orcamentoMinimo` | Orçamento mínimo |
+
+Exemplo:
+
+```text
+GET /api/expedicoes/filtros?situacao=PLANEJADA&idCaverna=1&orcamentoMinimo=500
+```
+
+## Respostas de erro
+
+Os erros são tratados pelo `GlobalExceptionHandler` e usam o DTO `ErrorResponse`. Em geral, o corpo inclui instante, status HTTP, nome do erro, mensagem e caminho da requisição. Erros de validação também podem incluir detalhes dos campos.
+
+Status comuns:
+
+- `400 Bad Request`: corpo inválido, validação ou parâmetro em formato incorreto.
+- `401 Unauthorized`: token ausente, inválido ou credenciais incorretas.
+- `403 Forbidden`: usuário autenticado sem o perfil necessário.
+- `404 Not Found`: recurso ou documento não encontrado.
+- `409 Conflict`: conflito com uma restrição de integridade ou regra do recurso.
+
+## Organização do projeto
+
+- `api`: controllers REST e rotas.
+- `dto`: objetos de entrada e saída da API.
+- `model`: entidades persistidas no PostgreSQL.
+- `repository`: repositórios Spring Data JPA e consultas.
+- `service`: regras de negócio.
+- `mapper`: conversão entre entidades e DTOs.
+- `security`: configuração do Spring Security, JWT e respostas de autenticação.
+- `exception`: tratamento global de erros.
+- `config`: configuração do OpenAPI e rotinas executadas na inicialização.
+- `bd/inserts-subtours_api.sql`: dados demonstrativos para o banco.
+
+Na inicialização, `CargaInicial` executa consultas demonstrativas de expedições e imprime seus resultados no terminal; ela não substitui a carga do arquivo SQL.
