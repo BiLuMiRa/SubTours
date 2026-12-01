@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,17 +38,20 @@ public class ExpedicaoController {
     private final ExpedicaoService service;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<Page<ExpedicaoResponseDTO>> listarTodos(
             @PageableDefault(size = 10, sort = "inicio") Pageable pageable) {
         return ResponseEntity.ok(service.listarTodas(pageable));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<ExpedicaoResponseDTO> buscarExpedicao(@PathVariable Long id) {
         return ResponseEntity.ok(service.buscarPorId(id));
     }
 
     @GetMapping("/filtros")
+    @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<List<ExpedicaoResponseDTO>> buscarComFiltros(
             @RequestParam(required = false) situacaoExpedicaoEnum situacao,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dataInicio,
@@ -59,6 +63,7 @@ public class ExpedicaoController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<ExpedicaoResponseDTO> criarExpedicao(@Valid @RequestBody ExpedicaoRequestDTO dados) {
         ExpedicaoResponseDTO expedicaoSalva = service.criar(dados);
 
@@ -71,6 +76,7 @@ public class ExpedicaoController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<ExpedicaoResponseDTO> atualizarExpedicao(
             @Valid @RequestBody ExpedicaoRequestDTO dados,
             @PathVariable Long id) {
@@ -78,6 +84,7 @@ public class ExpedicaoController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
     public ResponseEntity<Void> deletarExpedicao(@PathVariable Long id) {
         service.remover(id);
         return ResponseEntity.noContent().build();
