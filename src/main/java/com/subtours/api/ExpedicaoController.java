@@ -1,4 +1,4 @@
-package com.subtours.controller;
+package com.subtours.api;
 
 import java.math.BigDecimal;
 import java.net.URI;

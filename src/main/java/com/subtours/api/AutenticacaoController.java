@@ -36,4 +36,9 @@ public class AutenticacaoController {
                 .header(HttpHeaders.PRAGMA, "no-cache")
                 .body(autenticador.autenticar(login));
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<UsuarioResponse> usuarioAutenticado(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(autenticador.usuarioAutenticado(Long.valueOf(jwt.getSubject())));
+    }
 }

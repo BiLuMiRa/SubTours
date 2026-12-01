@@ -69,7 +69,7 @@ public class AutenticacaoService {
     public UsuarioResponse usuarioAutenticado(Long id) {
         Usuario usuario = usuarios.findById(id)
                 .filter(Usuario::isAtivo)
-                .orElseThrow(() -> new BadCredentialsException("Token invÃ¡lido."));
+                .orElseThrow(() -> new BadCredentialsException("Token invalido."));
 
         return new UsuarioResponse(
                 usuario.getId(),
