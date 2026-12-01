@@ -30,7 +30,7 @@ public class UsuariosIniciais implements CommandLineRunner {
     private void salvar(String login, String senha, perfilEnum perfil) {
         Usuario u = new Usuario();
         u.setLogin(login);
-        u.setSenha(passwordEncoder.encode(senha)); // nunca em texto puro (slide 32)
+        u.setSenha(passwordEncoder.encode(senha));
         u.getPerfis().add(perfil);
         repository.save(u);
     }

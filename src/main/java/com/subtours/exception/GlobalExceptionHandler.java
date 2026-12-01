@@ -14,30 +14,29 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import com.subtours.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     // ---------- 404 ----------
-    @ExceptionHandler(RecursoNaoEncontradoException.class)
-    public ResponseEntity<ErrorResponse> naoEncontrado(RecursoNaoEncontradoException ex, HttpServletRequest req) {
-        return resposta(HttpStatus.NOT_FOUND, ex.getMessage(), req, null);
-    }
-
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> rotaInexistente(NoResourceFoundException ex, HttpServletRequest req) {
         return resposta(HttpStatus.NOT_FOUND, "Recurso não encontrado", req, null);
     }
 
-    // ---------- 409 ----------
-    @ExceptionHandler(ConflitoException.class)
-    public ResponseEntity<ErrorResponse> conflito(ConflitoException ex, HttpServletRequest req) {
-        return resposta(HttpStatus.CONFLICT, ex.getMessage(), req, null);
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> statusSolicitado(ResponseStatusException ex, HttpServletRequest req) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        String mensagem = ex.getReason() != null ? ex.getReason() : status.getReasonPhrase();
+        return resposta(status, mensagem, req, null);
     }
 
+    // ---------- 409 ----------
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> integridade(DataIntegrityViolationException ex, HttpServletRequest req) {
         return resposta(HttpStatus.CONFLICT,
@@ -45,11 +44,6 @@ public class GlobalExceptionHandler {
     }
 
     // ---------- 400 ----------
-    // @ExceptionHandler(RequisicaoInvalidaException.class)
-    // public ResponseEntity<ErrorResponse> requisicaoInvalida(RequisicaoInvalidaException ex, HttpServletRequest req) {
-    //     return resposta(HttpStatus.BAD_REQUEST, ex.getMessage(), req, null);
-    // }
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> validacao(MethodArgumentNotValidException ex, HttpServletRequest req) {
         List<ErrorResponse.CampoErro> campos = ex.getBindingResult().getFieldErrors().stream()

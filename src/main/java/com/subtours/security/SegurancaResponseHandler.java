@@ -11,7 +11,7 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.subtours.exception.ErrorResponse;
+import com.subtours.dto.ErrorResponse;
 import jakarta.servlet.http.*;
 import lombok.RequiredArgsConstructor;
 

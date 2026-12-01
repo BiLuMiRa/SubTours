@@ -2,6 +2,7 @@ package com.subtours.service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.*;
@@ -12,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.subtours.dto.LoginRequest;
 import com.subtours.dto.TokenResponse;
+import com.subtours.dto.UsuarioResponse;
+import com.subtours.model.Usuario;
 import com.subtours.repository.UsuarioRepository;
 
 @Service
@@ -39,7 +42,6 @@ public class AutenticacaoService {
 
     @Transactional(readOnly = true)
     public TokenResponse autenticar(LoginRequest request) {
-        // 1) o Spring autentica (DaoAuthenticationProvider + UserDetailsService + PasswordEncoder)
         authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(request.login(), request.senha()));
 
@@ -47,7 +49,7 @@ public class AutenticacaoService {
                 .orElseThrow(() -> new BadCredentialsException("Credenciais inválidas."));
         if (!usuario.isAtivo()) throw new BadCredentialsException("Credenciais inválidas.");
 
-        // 2) nós montamos as claims e assinamos
+        // monta as claims e assina
         Instant agora = Instant.now();
         var claims = JwtClaimsSet.builder()
                 .issuer(issuer)
@@ -61,5 +63,18 @@ public class AutenticacaoService {
         var header = JwsHeader.with(MacAlgorithm.HS256).type("JWT").build();
         String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
         return new TokenResponse(token, "Bearer", expiracao);
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioResponse usuarioAutenticado(Long id) {
+        Usuario usuario = usuarios.findById(id)
+                .filter(Usuario::isAtivo)
+                .orElseThrow(() -> new BadCredentialsException("Token invÃ¡lido."));
+
+        return new UsuarioResponse(
+                usuario.getId(),
+                usuario.getLogin(),
+                usuario.isAtivo(),
+                Set.copyOf(usuario.getPerfis()));
     }
 }

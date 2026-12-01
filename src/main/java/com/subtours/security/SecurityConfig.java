@@ -17,6 +17,9 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -30,9 +33,11 @@ import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
+import com.subtours.model.Usuario;
+import com.subtours.repository.UsuarioRepository;
 
 @Configuration
-@EnableMethodSecurity // habilita @PreAuthorize (slide 61)
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -43,6 +48,20 @@ public class SecurityConfig {
     @Bean
     AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
+    }
+
+    @Bean
+    UserDetailsService userDetailsService(UsuarioRepository repository) {
+        return login -> {
+            Usuario usuario = repository.findByLogin(login)
+                    .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
+
+            return User.withUsername(usuario.getLogin())
+                    .password(usuario.getSenha())
+                    .roles(usuario.getPerfis().stream().map(Enum::name).toArray(String[]::new))
+                    .disabled(!usuario.isAtivo())
+                    .build();
+        };
     }
 
     @Bean
@@ -87,6 +106,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/api/usuarios/**").hasRole("ADMINISTRADOR")
                 .anyRequest().authenticated())
