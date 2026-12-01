@@ -10,6 +10,8 @@ import com.subtours.model.Expedicao;
 
 public interface ExpedicaoRepository extends JpaRepository<Expedicao, Long>, ExpedicaoRepositoryCustom {
 
+    boolean existsByCodExped(String codExped);
+
 //--------------- Consulta expedição selecionada, incluindo participantes e seus papéis
     @Query("Select ex From Expedicao ex Left Join Fetch ex.participacoes p Left Join Fetch p.pessoa Where ex.id = :id")
     Optional<Expedicao> buscarPorIdComParticipantes(@Param("id") Long id);

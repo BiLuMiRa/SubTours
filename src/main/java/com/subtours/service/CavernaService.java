@@ -1,22 +1,21 @@
 package com.subtours.service;
 
 import org.springframework.data.domain.Page;
-import org.springdoc.core.converters.models.Pageable;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.subtours.dto.Caverna.CavernaRequestDTO;
 import com.subtours.dto.Caverna.CavernaResponseDTO;
-import com.subtours.exception.ConflitoException;
-import com.subtours.exception.RecursoNaoEncontradoException;
 import com.subtours.mapper.CavernaMapper;
 import com.subtours.model.Caverna;
 import com.subtours.repository.CavernaRepository;
 
-
-@Service 
+@Service
 public class CavernaService {
-    
+
     private final CavernaRepository cavernaRepository;
     private final CavernaMapper cavernaMapper;
 
@@ -25,12 +24,15 @@ public class CavernaService {
         this.cavernaMapper = mapper;
     }
 
-    @Transactional 
+    @Transactional
     public CavernaResponseDTO criar(CavernaRequestDTO dto) {
-        if (cavernaRepository.existsByCodCadAmbientalIgnoreCase(dto.codCadAmbiental().strip())) {
-            throw new ConflitoException("Já existe uma caverna com esse código ambiental: " + dto.codCadAmbiental());
-        };
-        Caverna caverna  = cavernaMapper.toEntity(dto);
+        String codigo = dto.codCadAmbiental().strip();
+        if (cavernaRepository.existsByCodCadAmbientalIgnoreCase(codigo)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Já existe uma caverna com esse código ambiental: " + codigo);
+        }
+
+        Caverna caverna = cavernaMapper.toEntity(dto);
         Caverna salva = cavernaRepository.save(caverna);
         return cavernaMapper.toResponseDTO(salva);
     }
@@ -41,19 +43,19 @@ public class CavernaService {
     }
 
     @Transactional(readOnly = true)
-    public CavernaRequestDTO buscarPorId(Long id) {
-        Caverna caverna = cavernaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Caverna não encontrada para o ID: " + id));
-
+    public CavernaResponseDTO buscarPorId(Long id) {
+        Caverna caverna = buscarEntidade(id);
+        return cavernaMapper.toResponseDTO(caverna);
     }
 
     @Transactional
     public CavernaResponseDTO atualizar(Long id, CavernaRequestDTO dto) {
-        Caverna caverna = cavernaRepository.findById(id).orElseThrow(
-            () -> new RecursoNaoEncontradoException("Caverna não encontrada para o id: " + id)
-        );
+        Caverna caverna = buscarEntidade(id);
+        String codigo = dto.codCadAmbiental().strip();
 
-        if (cavernaRepository.existsByCodCadAmbienntalIgnoreCaseAndIdCavernaNot(dto.codCadAmbiental().strip(), id)) {
-            throw new ConflitoException("Outro registro já utiliza o código ambiental " + dto.codCadAmbiental());
+        if (cavernaRepository.existsByCodCadAmbientalIgnoreCaseAndIdCavernaNot(codigo, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Outro registro já utiliza o código ambiental: " + codigo);
         }
 
         cavernaMapper.updateEntityFromDTO(dto, caverna);
@@ -61,17 +63,19 @@ public class CavernaService {
         return cavernaMapper.toResponseDTO(atualizada);
     }
 
-    @Transactional 
+    @Transactional
     public void remover(Long id) {
-        Caverna caverna = cavernaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Caverna não encontrada para o ID: " + Id));
-
+        Caverna caverna = buscarEntidade(id);
         if (caverna.getSetores() != null && !caverna.getSetores().isEmpty()) {
-            throw new ConflitoException("Não é possível excluir a caverna  pois existem setores de pesquisa vinculados.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Não é possível excluir a caverna pois existem setores de pesquisa vinculados.");
         }
-
         cavernaRepository.delete(caverna);
     }
 
-
+    private Caverna buscarEntidade(Long id) {
+        return cavernaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Caverna não encontrada para o ID: " + id));
+    }
 }
-

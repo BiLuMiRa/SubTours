@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.subtours.dto.ErrorResponse;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
@@ -36,6 +37,12 @@ public class GlobalExceptionHandler {
         return resposta(status, mensagem, req, null);
     }
 
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ErrorResponse> entidadeNaoEncontrada(EntityNotFoundException ex,
+            HttpServletRequest req) {
+        return resposta(HttpStatus.NOT_FOUND, ex.getMessage(), req, null);
+    }
+
     // ---------- 409 ----------
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> integridade(DataIntegrityViolationException ex, HttpServletRequest req) {
@@ -50,6 +57,11 @@ public class GlobalExceptionHandler {
                 .map(fe -> new ErrorResponse.CampoErro(fe.getField(), fe.getDefaultMessage()))
                 .toList();
         return resposta(HttpStatus.BAD_REQUEST, "Dados inválidos", req, campos);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> argumentoInvalido(IllegalArgumentException ex, HttpServletRequest req) {
+        return resposta(HttpStatus.BAD_REQUEST, ex.getMessage(), req, null);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

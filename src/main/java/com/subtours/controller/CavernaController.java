@@ -22,6 +22,7 @@ import com.subtours.dto.Caverna.CavernaResponseDTO;
 import com.subtours.service.CavernaService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -70,7 +71,7 @@ public class CavernaController {
         return ResponseEntity.ok(service.listar(pageable));
     }
 
-    @GetMapping('/{id}')
+    @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('CONSULTA','PESQUISADOR', 'ADMINISTRADOR')")
     @Operation(summary = "Buscar caverna por ID", operationId = "buscarCavernaPorId")
     @ApiResponses({
@@ -78,7 +79,9 @@ public class CavernaController {
         @ApiResponse(responseCode = "401", description = "Usuário não autenticado"),
         @ApiResponse(responseCode = "404", description = "Caverna não encontrada")
     })
-    public ResponseEntity<CavernaRequestDTO> buscarPorId(@Parameter(description = "ID da caverna a ser buscada", example = "1", required = true) @PathVariable Long id) {
+    public ResponseEntity<CavernaResponseDTO> buscarPorId(
+            @Parameter(description = "ID da caverna a ser buscada", example = "1", required = true)
+            @PathVariable Long id) {
         return ResponseEntity.ok(service.buscarPorId(id));
     }
 
@@ -99,7 +102,7 @@ public class CavernaController {
             return ResponseEntity.ok(service.atualizar(id, dto));
     }
 
-    @DeleteMapping('/{id}')
+    @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
     @Operation(summary = "Remover caverna existente", operationId = "removerCaverna")
     @ApiResponses({
