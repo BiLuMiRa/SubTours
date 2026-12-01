@@ -1,0 +1,3819 @@
+{
+  "info": {
+    "name": "Turmalina PB - SubTours API REST (Etapa 2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Coleção de demonstração da API REST do Projeto Turmalina PB.\n\n**Pré-requisitos:** PostgreSQL rodando, aplicação iniciada (`./mvnw spring-boot:run`), tabelas criadas pelo Hibernate e carga de dados executada (`bd/inserts-subtours_api.sql`; os usuários admin/pesquisador/consulta são criados pela própria aplicação).\n\n**Como rodar:** execute as pastas na ordem (botão direito na coleção > Run). A pasta 0 guarda os tokens e os ids do seed em variáveis. Os envios de arquivo usam `postman/arquivos/exemplo.pdf`: em Settings > General, defina o *Working directory* como a raiz do projeto.\n\nA pasta 8 verifica pontos em que a API diverge da especificação: ELA PODE FALHAR hoje, de propósito."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenPesq",
+      "value": ""
+    },
+    {
+      "key": "tokenCons",
+      "value": ""
+    },
+    {
+      "key": "cavernaSeedId",
+      "value": ""
+    },
+    {
+      "key": "cavernaSeed2Id",
+      "value": ""
+    },
+    {
+      "key": "expSeedId",
+      "value": ""
+    },
+    {
+      "key": "expSeed2Id",
+      "value": ""
+    },
+    {
+      "key": "expSeed3Id",
+      "value": ""
+    },
+    {
+      "key": "cavernaId",
+      "value": ""
+    },
+    {
+      "key": "codCaverna",
+      "value": ""
+    },
+    {
+      "key": "expedicaoId",
+      "value": ""
+    },
+    {
+      "key": "codExpTeste",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Preparação e autenticação (demo item 3)",
+      "item": [
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admin\",\n  \"senha\": \"Admin@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"tokenAdmin\", j.accessToken);",
+                  "pm.test(\"Token Bearer com 3 partes (header.payload.assinatura)\", function () {",
+                  "  pm.expect(j.tokenType).to.eql(\"Bearer\");",
+                  "  pm.expect(j.accessToken.split(\".\")).to.have.lengthOf(3);",
+                  "  pm.expect(j.expiresIn).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login pesquisador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"pesquisador\",\n  \"senha\": \"Pesq@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"tokenPesq\", j.accessToken);",
+                  "pm.test(\"Token Bearer com 3 partes (header.payload.assinatura)\", function () {",
+                  "  pm.expect(j.tokenType).to.eql(\"Bearer\");",
+                  "  pm.expect(j.accessToken.split(\".\")).to.have.lengthOf(3);",
+                  "  pm.expect(j.expiresIn).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login consulta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"consulta\",\n  \"senha\": \"Cons@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"tokenCons\", j.accessToken);",
+                  "pm.test(\"Token Bearer com 3 partes (header.payload.assinatura)\", function () {",
+                  "  pm.expect(j.tokenType).to.eql(\"Bearer\");",
+                  "  pm.expect(j.accessToken.split(\".\")).to.have.lengthOf(3);",
+                  "  pm.expect(j.expiresIn).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Descobrir ids do seed (cavernas)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas?size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Os ids do banco podem variar; esta requisição descobre os ids reais pelo código ambiental."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const c = pm.response.json().content;",
+                  "const a = c.find(function (x) { return x.codCadAmbiental === \"PB0001\"; });",
+                  "const b = c.find(function (x) { return x.codCadAmbiental === \"PB0002\"; });",
+                  "pm.test(\"Seed encontrado (PB0001 e PB0002). Rode bd/inserts-subtours_api.sql se falhar\", function () { pm.expect(a, \"PB0001\").to.exist; pm.expect(b, \"PB0002\").to.exist; });",
+                  "if (a) pm.collectionVariables.set(\"cavernaSeedId\", a.idCaverna);",
+                  "if (b) pm.collectionVariables.set(\"cavernaSeed2Id\", b.idCaverna);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Descobrir ids do seed (expedições)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes?size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const c = pm.response.json().content;",
+                  "const f = function (cod) { return c.find(function (x) { return x.codExped === cod; }); };",
+                  "const e1 = f(\"EXP20260000001\"), e2 = f(\"EXP20260000002\"), e3 = f(\"EXP20260000003\");",
+                  "pm.test(\"Seed encontrado (EXP20260000001..3)\", function () { pm.expect(e1).to.exist; pm.expect(e2).to.exist; pm.expect(e3).to.exist; });",
+                  "if (e1) pm.collectionVariables.set(\"expSeedId\", e1.idExped);",
+                  "if (e2) pm.collectionVariables.set(\"expSeed2Id\", e2.idExped);",
+                  "if (e3) pm.collectionVariables.set(\"expSeed3Id\", e3.idExped);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login com senha errada -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admin\",\n  \"senha\": \"errada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(401);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login com login inexistente -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"fantasma\",\n  \"senha\": \"qualquer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login com corpo inválido -> 400 com campos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"\",\n  \"senha\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Lista os campos rejeitados\", function () { pm.expect(e.campos).to.be.an(\"array\").that.is.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Gera os tokens (admin, pesquisador, consulta) e descobre os ids do seed."
+    },
+    {
+      "name": "1. CRUD de Cavernas (demo item 1)",
+      "item": [
+        {
+          "name": "Criar caverna -> 201 + Location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCaverna\": \"Caverna de Teste Postman\",\n  \"codCadAmbiental\": \"{{codCaverna}}\",\n  \"municipio\": \"Patos\",\n  \"uf\": \"PB\",\n  \"altitude\": 300.5,\n  \"ultimaInsp\": \"2025-06-01\",\n  \"indAcesso\": true,\n  \"extensao\": 500.0,\n  \"localizacao\": {\n    \"latitude\": -7.02,\n    \"longitude\": -37.28,\n    \"datum\": \"SIRGAS2000\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"codCaverna\", \"T\" + Math.floor(10000 + Math.random() * 89999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"cavernaId\", j.idCaverna);",
+                  "pm.test(\"Cabeçalho Location aponta para o recurso criado\", function () { pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/api\\/cavernas\\/\\d+$/); });",
+                  "pm.test(\"Devolve DTO (sem setores/expedições)\", function () { pm.expect(j.nomeCaverna).to.eql(\"Caverna de Teste Postman\"); pm.expect(j).to.not.have.property(\"setores\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar cavernas (paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas?page=0&size=5&sort=nomeCaverna,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "nomeCaverna,asc"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Página com content e totalElements\", function () { pm.expect(j.content).to.be.an(\"array\"); pm.expect(j.totalElements).to.be.at.least(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar caverna -> 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas/{{cavernaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas",
+                "{{cavernaId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"É a caverna criada\", function () { pm.expect(pm.response.json().codCadAmbiental).to.eql(pm.collectionVariables.get(\"codCaverna\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar caverna (PUT) -> 200",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas/{{cavernaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas",
+                "{{cavernaId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCaverna\": \"Caverna de Teste Postman (editada)\",\n  \"codCadAmbiental\": \"{{codCaverna}}\",\n  \"municipio\": \"Patos\",\n  \"uf\": \"PB\",\n  \"altitude\": 301.0,\n  \"ultimaInsp\": \"2025-07-01\",\n  \"indAcesso\": true,\n  \"extensao\": 500.0,\n  \"localizacao\": {\n    \"latitude\": -7.02,\n    \"longitude\": -37.28,\n    \"datum\": \"SIRGAS2000\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Nome atualizado\", function () { pm.expect(pm.response.json().nomeCaverna).to.include(\"editada\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar caverna com código duplicado -> 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCaverna\": \"Caverna de Teste Postman\",\n  \"codCadAmbiental\": \"PB0001\",\n  \"municipio\": \"Patos\",\n  \"uf\": \"PB\",\n  \"altitude\": 300.5,\n  \"ultimaInsp\": \"2025-06-01\",\n  \"indAcesso\": true,\n  \"extensao\": 500.0,\n  \"localizacao\": {\n    \"latitude\": -7.02,\n    \"longitude\": -37.28,\n    \"datum\": \"SIRGAS2000\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(409);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover caverna que possui setores (seed) -> 409",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas/{{cavernaSeedId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas",
+                "{{cavernaSeedId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(409);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover caverna criada (ADMIN) -> 204 sem corpo",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas/{{cavernaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas",
+                "{{cavernaId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Sem corpo\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar caverna removida -> 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas/{{cavernaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas",
+                "{{cavernaId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(404);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. CRUD de Expedições (demo item 1)",
+      "item": [
+        {
+          "name": "Criar expedição -> 201 + Location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codExped\": \"{{codExpTeste}}\",\n  \"titulo\": \"Expedição de teste Postman\",\n  \"objetivo\": \"Validar a API REST\",\n  \"inicio\": \"2027-03-10T08:00:00\",\n  \"termino\": \"2027-03-15T18:00:00\",\n  \"orcamento\": 20000.0,\n  \"custo\": 1500.0,\n  \"qntdParticip\": 2,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelEmerg\": false,\n  \"idCaverna\": {{cavernaSeedId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"codExpTeste\", \"EXP\" + Math.floor(10000000 + Math.random() * 89999999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"expedicaoId\", j.idExped);",
+                  "pm.test(\"Location presente\", function () { pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/api\\/expedicoes\\/\\d+$/); });",
+                  "pm.test(\"DTO traz nome da caverna e flags de documentos\", function () { pm.expect(j.nomeCaverna).to.be.a(\"string\"); pm.expect(j.possuiRelatorio).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar expedições (paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes?page=0&size=10&sort=inicio,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "inicio,desc"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Página com content\", function () { pm.expect(j.content).to.be.an(\"array\").that.is.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar expedição -> 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expedicaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expedicaoId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar expedição (PUT) -> 200",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expedicaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expedicaoId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codExped\": \"{{codExpTeste}}\",\n  \"titulo\": \"Expedição de teste Postman (editada)\",\n  \"objetivo\": \"Validar a API REST\",\n  \"inicio\": \"2027-03-10T08:00:00\",\n  \"termino\": \"2027-03-15T18:00:00\",\n  \"orcamento\": 21000.0,\n  \"custo\": 1500.0,\n  \"qntdParticip\": 2,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelEmerg\": false,\n  \"idCaverna\": {{cavernaSeedId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Título atualizado\", function () { pm.expect(pm.response.json().titulo).to.include(\"editada\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Término anterior ao início -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codExped\": \"{{codExpTeste}}\",\n  \"titulo\": \"Expedição de teste Postman\",\n  \"objetivo\": \"Validar a API REST\",\n  \"inicio\": \"2027-03-10T08:00:00\",\n  \"termino\": \"2027-03-01T08:00:00\",\n  \"orcamento\": 20000.0,\n  \"custo\": 1500.0,\n  \"qntdParticip\": 2,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelEmerg\": false,\n  \"idCaverna\": {{cavernaSeedId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"codExpTeste\", \"EXP\" + Math.floor(10000000 + Math.random() * 89999999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Custo maior que o orçamento -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codExped\": \"{{codExpTeste}}\",\n  \"titulo\": \"Expedição de teste Postman\",\n  \"objetivo\": \"Validar a API REST\",\n  \"inicio\": \"2027-03-10T08:00:00\",\n  \"termino\": \"2027-03-15T18:00:00\",\n  \"orcamento\": 20000.0,\n  \"custo\": 99999.0,\n  \"qntdParticip\": 2,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelEmerg\": false,\n  \"idCaverna\": {{cavernaSeedId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"codExpTeste\", \"EXP\" + Math.floor(10000000 + Math.random() * 89999999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Caverna inexistente -> 404",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codExped\": \"{{codExpTeste}}\",\n  \"titulo\": \"Expedição de teste Postman\",\n  \"objetivo\": \"Validar a API REST\",\n  \"inicio\": \"2027-03-10T08:00:00\",\n  \"termino\": \"2027-03-15T18:00:00\",\n  \"orcamento\": 20000.0,\n  \"custo\": 1500.0,\n  \"qntdParticip\": 2,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelEmerg\": false,\n  \"idCaverna\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"codExpTeste\", \"EXP\" + Math.floor(10000000 + Math.random() * 89999999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(404);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover expedição -> 204",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expedicaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expedicaoId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar expedição removida -> 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expedicaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expedicaoId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(404);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover expedição inexistente -> 404",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Busca dinâmica - Criteria API (demo itens 2 e 8)",
+      "item": [
+        {
+          "name": "Sem filtros (todas)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/filtros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "filtros"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Veja no console da aplicação o SQL gerado pelo Hibernate (demo item 8)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Ao menos as 3 expedições do seed\", function () { pm.expect(j).to.be.an(\"array\"); pm.expect(j.length).to.be.at.least(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "situacao=PLANEJADA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/filtros?situacao=PLANEJADA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "filtros"
+              ],
+              "query": [
+                {
+                  "key": "situacao",
+                  "value": "PLANEJADA"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Todas PLANEJADA\", function () { pm.expect(j).to.be.an(\"array\"); pm.expect(j.every(function (x) { return x.situacao === \"PLANEJADA\"; })).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "situacao=CONCLUIDA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/filtros?situacao=CONCLUIDA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "filtros"
+              ],
+              "query": [
+                {
+                  "key": "situacao",
+                  "value": "CONCLUIDA"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Todas CONCLUIDA\", function () { pm.expect(j).to.be.an(\"array\"); pm.expect(j.every(function (x) { return x.situacao === \"CONCLUIDA\"; })).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "orcamentoMinimo=4000",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/filtros?orcamentoMinimo=4000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "filtros"
+              ],
+              "query": [
+                {
+                  "key": "orcamentoMinimo",
+                  "value": "4000"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Todas com orçamento >= 4000\", function () { pm.expect(j).to.be.an(\"array\"); pm.expect(j.every(function (x) { return x.orcamento >= 4000; })).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "idCaverna = PB0001 (vários resultados)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/filtros?idCaverna={{cavernaSeedId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "filtros"
+              ],
+              "query": [
+                {
+                  "key": "idCaverna",
+                  "value": "{{cavernaSeedId}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Duas ou mais, todas da caverna\", function () { pm.expect(j.length).to.be.at.least(2); pm.expect(j.every(function (x) { return String(x.idCaverna) === pm.collectionVariables.get(\"cavernaSeedId\"); })).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Período em 2025 (um resultado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/filtros?dataInicio=2025-01-01T00:00:00&dataFim=2025-12-31T23:59:59",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "filtros"
+              ],
+              "query": [
+                {
+                  "key": "dataInicio",
+                  "value": "2025-01-01T00:00:00"
+                },
+                {
+                  "key": "dataFim",
+                  "value": "2025-12-31T23:59:59"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Apenas EXP20260000003\", function () { pm.expect(j).to.have.lengthOf(1); pm.expect(j[0].codExped).to.eql(\"EXP20260000003\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Período em 2000 (zero resultados)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/filtros?dataInicio=2000-01-01T00:00:00&dataFim=2000-12-31T23:59:59",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "filtros"
+              ],
+              "query": [
+                {
+                  "key": "dataInicio",
+                  "value": "2000-01-01T00:00:00"
+                },
+                {
+                  "key": "dataFim",
+                  "value": "2000-12-31T23:59:59"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Lista vazia\", function () { pm.expect(pm.response.json()).to.have.lengthOf(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Combinado: situacao + idCaverna + orcamentoMinimo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/filtros?situacao=PLANEJADA&idCaverna={{cavernaSeedId}}&orcamentoMinimo=1000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "filtros"
+              ],
+              "query": [
+                {
+                  "key": "situacao",
+                  "value": "PLANEJADA"
+                },
+                {
+                  "key": "idCaverna",
+                  "value": "{{cavernaSeedId}}"
+                },
+                {
+                  "key": "orcamentoMinimo",
+                  "value": "1000"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Todas satisfazem os três filtros\", function () { pm.expect(j).to.be.an(\"array\"); pm.expect(j.every(function (x) { return x.situacao === \"PLANEJADA\" && x.orcamento >= 1000; })).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "situacao inválida -> 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/filtros?situacao=XYZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "filtros"
+              ],
+              "query": [
+                {
+                  "key": "situacao",
+                  "value": "XYZ"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "data em formato inválido -> 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/filtros?dataInicio=ontem",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "filtros"
+              ],
+              "query": [
+                {
+                  "key": "dataInicio",
+                  "value": "ontem"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Endpoint GET /api/expedicoes/filtros (ExpedicaoRepositoryImpl com EntityManager + CriteriaBuilder). Filtros: situacao, dataInicio/dataFim, idCaverna, orcamentoMinimo."
+    },
+    {
+      "name": "4. Segurança JWT: 401 e 403 (demo itens 4 e 5)",
+      "item": [
+        {
+          "name": "Sem token -> 401 + WWW-Authenticate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(401);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});",
+                  "pm.test(\"Cabeçalho WWW-Authenticate: Bearer\", function () { pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.eql(\"Bearer\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token inválido -> 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer abc.def.ghi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(401);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token adulterado (payload alterado) -> 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdulterado}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const p = pm.collectionVariables.get(\"tokenCons\").split(\".\");",
+                  "p[1] = p[1].slice(0, -3) + (p[1].slice(-3) === \"AAA\" ? \"BBB\" : \"AAA\");",
+                  "pm.variables.set(\"tokenAdulterado\", p.join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"A assinatura não confere\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CONSULTA lê cavernas -> 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CONSULTA tenta criar caverna -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCaverna\": \"Caverna de Teste Postman\",\n  \"codCadAmbiental\": \"{{codCaverna}}\",\n  \"municipio\": \"Patos\",\n  \"uf\": \"PB\",\n  \"altitude\": 300.5,\n  \"ultimaInsp\": \"2025-06-01\",\n  \"indAcesso\": true,\n  \"extensao\": 500.0,\n  \"localizacao\": {\n    \"latitude\": -7.02,\n    \"longitude\": -37.28,\n    \"datum\": \"SIRGAS2000\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"codCaverna\", \"T\" + Math.floor(10000 + Math.random() * 89999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(403);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CONSULTA tenta criar expedição -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codExped\": \"{{codExpTeste}}\",\n  \"titulo\": \"Expedição de teste Postman\",\n  \"objetivo\": \"Validar a API REST\",\n  \"inicio\": \"2027-03-10T08:00:00\",\n  \"termino\": \"2027-03-15T18:00:00\",\n  \"orcamento\": 20000.0,\n  \"custo\": 1500.0,\n  \"qntdParticip\": 2,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelEmerg\": false,\n  \"idCaverna\": {{cavernaSeedId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"codExpTeste\", \"EXP\" + Math.floor(10000000 + Math.random() * 89999999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(403);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CONSULTA tenta atualizar expedição -> 403",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codExped\": \"{{codExpTeste}}\",\n  \"titulo\": \"Expedição de teste Postman (editada)\",\n  \"objetivo\": \"Validar a API REST\",\n  \"inicio\": \"2027-03-10T08:00:00\",\n  \"termino\": \"2027-03-15T18:00:00\",\n  \"orcamento\": 21000.0,\n  \"custo\": 1500.0,\n  \"qntdParticip\": 2,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelEmerg\": false,\n  \"idCaverna\": {{cavernaSeedId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"codExpTeste\", \"EXP\" + Math.floor(10000000 + Math.random() * 89999999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(403);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CONSULTA tenta remover expedição -> 403",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(403);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CONSULTA tenta enviar arquivo -> 403",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}/autorizacao/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}",
+                "autorizacao",
+                "pdf"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "arquivo",
+                  "type": "file",
+                  "src": "postman/arquivos/exemplo.pdf"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(403);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PESQUISADOR cria caverna -> 201 (e limpa)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCaverna\": \"Caverna de Teste Postman\",\n  \"codCadAmbiental\": \"{{codCaverna}}\",\n  \"municipio\": \"Patos\",\n  \"uf\": \"PB\",\n  \"altitude\": 300.5,\n  \"ultimaInsp\": \"2025-06-01\",\n  \"indAcesso\": true,\n  \"extensao\": 500.0,\n  \"localizacao\": {\n    \"latitude\": -7.02,\n    \"longitude\": -37.28,\n    \"datum\": \"SIRGAS2000\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"codCaverna\", \"T\" + Math.floor(10000 + Math.random() * 89999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"cavernaId\", pm.response.json().idCaverna);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Limpeza: ADMIN remove a caverna criada -> 204",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas/{{cavernaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas",
+                "{{cavernaId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download de arquivo sem token -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}/autorizacao/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}",
+                "autorizacao",
+                "pdf"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Regras: leitura = CONSULTA/PESQUISADOR/ADMINISTRADOR; escrita, remoção e upload = PESQUISADOR/ADMINISTRADOR (@PreAuthorize nos controladores)."
+    },
+    {
+      "name": "5. Erros padronizados (demo itens 6 e 7)",
+      "item": [
+        {
+          "name": "Caverna com dados inválidos -> 400 + campos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCaverna\": \"\",\n  \"codCadAmbiental\": \"ABCDEFGHI\",\n  \"municipio\": \"\",\n  \"uf\": \"PARAIBA\",\n  \"ultimaInsp\": \"2999-01-01\",\n  \"indAcesso\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});",
+                  "pm.test(\"Identifica os campos rejeitados\", function () { const campos = e.campos.map(function (c) { return c.campo; }); pm.expect(campos).to.include.members([\"nomeCaverna\", \"codCadAmbiental\", \"municipio\", \"uf\"]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expedição com corpo vazio -> 400 + campos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});",
+                  "pm.test(\"Lista campos obrigatórios\", function () { pm.expect(e.campos.length).to.be.at.least(5); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "JSON malformado -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nomeCaverna\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enum inválido no corpo -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codExped\": \"{{codExpTeste}}\",\n  \"titulo\": \"Expedição de teste Postman\",\n  \"objetivo\": \"Validar a API REST\",\n  \"inicio\": \"2027-03-10T08:00:00\",\n  \"termino\": \"2027-03-15T18:00:00\",\n  \"orcamento\": 20000.0,\n  \"custo\": 1500.0,\n  \"qntdParticip\": 2,\n  \"situacao\": \"VOANDO\",\n  \"cancelEmerg\": false,\n  \"idCaverna\": {{cavernaSeedId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"codExpTeste\", \"EXP\" + Math.floor(10000000 + Math.random() * 89999999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Caverna inexistente -> 404 (demo item 7)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(404);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expedição inexistente -> 404 (demo item 7)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(404);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Id não numérico -> 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas",
+                "abc"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(400);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rota inexistente -> 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/naoexiste",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "naoexiste"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(404);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Arquivos binários (multipart)",
+      "item": [
+        {
+          "name": "Enviar PDF da autorização (EXP20260000001) -> 204",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}/autorizacao/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}",
+                "autorizacao",
+                "pdf"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "arquivo",
+                  "type": "file",
+                  "src": "postman/arquivos/exemplo.pdf"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Baixar PDF da autorização -> 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}/autorizacao/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}",
+                "autorizacao",
+                "pdf"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Anexo com conteúdo\", function () { pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\"); pm.expect(pm.response.stream.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enviar mapa do plano de segurança -> 204",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}/plano-seguranca/mapa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}",
+                "plano-seguranca",
+                "mapa"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "arquivo",
+                  "type": "file",
+                  "src": "postman/arquivos/exemplo.pdf"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Baixar mapa -> 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}/plano-seguranca/mapa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}",
+                "plano-seguranca",
+                "mapa"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enviar arquivo do relatório -> 204",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}/relatorio/arquivo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}",
+                "relatorio",
+                "arquivo"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "arquivo",
+                  "type": "file",
+                  "src": "postman/arquivos/exemplo.pdf"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Baixar relatório -> 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}/relatorio/arquivo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}",
+                "relatorio",
+                "arquivo"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expedição sem documentos (EXP...002) -> 404",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeed2Id}}/autorizacao/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeed2Id}}",
+                "autorizacao",
+                "pdf"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "arquivo",
+                  "type": "file",
+                  "src": "postman/arquivos/exemplo.pdf"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Corpo de erro padronizado (instante, status, erro, mensagem, caminho)\", function () {",
+                  "  pm.expect(e).to.include.all.keys(\"instante\", \"status\", \"erro\", \"mensagem\", \"caminho\");",
+                  "  pm.expect(e.status).to.eql(404);",
+                  "});",
+                  "pm.test(\"Sem stack trace nem detalhes internos\", function () {",
+                  "  pm.expect(JSON.stringify(e)).to.not.match(/Exception|org\\.springframework|at com\\./);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download inexistente (EXP...002) -> 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeed2Id}}/relatorio/arquivo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeed2Id}}",
+                "relatorio",
+                "arquivo"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expedição inexistente -> 404",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/999999/autorizacao/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "999999",
+                "autorizacao",
+                "pdf"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "arquivo",
+                  "type": "file",
+                  "src": "postman/arquivos/exemplo.pdf"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Selecione/mantenha o arquivo postman/arquivos/exemplo.pdf em cada requisição de envio. Só a EXP20260000001 possui os três documentos no seed."
+    },
+    {
+      "name": "7. Documentação OpenAPI / Swagger UI (demo item 9)",
+      "item": [
+        {
+          "name": "Especificação OpenAPI pública -> 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v3/api-docs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v3",
+                "api-docs"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Título e versão informados\", function () { pm.expect(j.info.title).to.be.a(\"string\"); pm.expect(j.info.version).to.be.a(\"string\"); });",
+                  "pm.test(\"Esquema Bearer JWT configurado\", function () { pm.expect(j.components.securitySchemes.bearerAuth.scheme).to.eql(\"bearer\"); });",
+                  "pm.test(\"Endpoints documentados\", function () { pm.expect(j.paths).to.include.keys(\"/api/cavernas\", \"/api/expedicoes\", \"/api/auth/login\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Swagger UI pública -> 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/swagger-ui.html",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "swagger-ui.html"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Depois, abra http://localhost:8080/swagger-ui.html, clique em Authorize com o accessToken e execute uma operação."
+    },
+    {
+      "name": "8. Diagnóstico: pontos que divergem da especificação (podem FALHAR hoje)",
+      "item": [
+        {
+          "name": "Método não suportado -> esperado 405",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"ESPERADO 405 (§7/§10); hoje cai no handler genérico (500)\", function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Content-Type não suportado -> esperado 415",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cavernas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cavernas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "texto solto",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"ESPERADO 415; hoje 500\", function () { pm.response.to.have.status(415); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "sort por campo inexistente -> esperado 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes?sort=naoExiste,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "naoExiste,asc"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCons}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"ESPERADO 400; hoje 500 (PropertyReferenceException)\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Código de expedição duplicado -> esperado 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codExped\": \"EXP20260000001\",\n  \"titulo\": \"Expedição de teste Postman\",\n  \"objetivo\": \"Validar a API REST\",\n  \"inicio\": \"2027-03-10T08:00:00\",\n  \"termino\": \"2027-03-15T18:00:00\",\n  \"orcamento\": 20000.0,\n  \"custo\": 1500.0,\n  \"qntdParticip\": 2,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelEmerg\": false,\n  \"idCaverna\": {{cavernaSeedId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"ESPERADO 409 (conflito de unicidade); hoje 400\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload sem o arquivo -> esperado 400",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}/autorizacao/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}",
+                "autorizacao",
+                "pdf"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "naoArquivo",
+                  "type": "text",
+                  "value": "x"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"ESPERADO 400; hoje 500 (parte ausente)\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload de arquivo que não é PDF -> esperado 400",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expedicoes/{{expSeedId}}/autorizacao/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expedicoes",
+                "{{expSeedId}}",
+                "autorizacao",
+                "pdf"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPesq}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "arquivo",
+                  "type": "file",
+                  "src": "postman/arquivos/nao-e-pdf.txt"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"ESPERADO 400 ou 413 (§7: tipo de arquivo não permitido); hoje 204\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Cada teste afirma o comportamento que a especificação pede. Falhar aqui significa 'ainda a corrigir', não que a coleção esteja errada."
+    }
+  ]
+}
