@@ -38,7 +38,7 @@ public class Caverna {
     @Column(name = "nome_caverna", nullable = false)
     private String nomeCaverna;
 
-    @Column(name = "cod_cadAmbiental", nullable = false, unique = true, length = 6)
+    @Column(name = "cod_cadambiental", nullable = false, unique = true, length = 6)
     private String codCadAmbiental;
 
     @Column(name = "municipio", nullable = false, length = 25)
