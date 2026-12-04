@@ -6,7 +6,6 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/** Formato único de erro da API. "campos" só aparece em erros de validação. */
 @Schema(description = "Formato padronizado de erro retornado pela API")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ErrorResponse(

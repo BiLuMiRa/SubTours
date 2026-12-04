@@ -2,17 +2,11 @@ package com.subtours.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 import com.subtours.enums.situacaoExpedicaoEnum;
 import com.subtours.model.AutorizacaoAmbiental;
-import com.subtours.model.Caverna;
-import com.subtours.model.ColetaCientifica;
-import com.subtours.model.Participacao;
 import com.subtours.model.PlanoSeguranca;
 import com.subtours.model.Relatorio;
-import com.subtours.model.UtilizacaoEquipamento;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
