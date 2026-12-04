@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Turmalina PB - SubTours API REST (Etapa 2)",
+    "name": "SubTours API REST (Etapa 2)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Coleção de demonstração da API REST do Projeto Turmalina PB.\n\n**Pré-requisitos:** PostgreSQL rodando, aplicação iniciada (`./mvnw spring-boot:run`), tabelas criadas pelo Hibernate e carga de dados executada (`bd/inserts-subtours_api.sql`; os usuários admin/pesquisador/consulta são criados pela própria aplicação).\n\n**Como rodar:** execute as pastas na ordem (botão direito na coleção > Run). A pasta 0 guarda os tokens e os ids do seed em variáveis. Os envios de arquivo usam `postman/arquivos/exemplo.pdf`: em Settings > General, defina o *Working directory* como a raiz do projeto.\n\nA pasta 8 verifica pontos em que a API diverge da especificação: ELA PODE FALHAR hoje, de propósito."
   },
